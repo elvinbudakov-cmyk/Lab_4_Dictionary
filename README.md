@@ -1,16 +1,64 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+# Лабораторна робота №4
 
-Currently, two official plugins are available:
+## Інтерактивний словник — Варіант 4
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Вебзастосунок для керування інтерактивним словником, розроблений з використанням React, Redux Toolkit та json-server.
 
-## React Compiler
+### Можливості застосунку
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Додавання нових слів
+- Редагування та видалення записів
+- Пошук за словом або визначенням
+- Сортування слів за алфавітом
+- Перегляд детальної інформації
+- Збереження даних через REST API
+- Обробка помилок завантаження
 
-## Expanding the Oxlint configuration
+### Використані технології
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- React
+- Redux Toolkit
+- React Redux
+- React Router
+- Vite
+- json-server
+- HTML, CSS, JavaScript
+
+### Запуск проєкту
+
+1. Завантажити репозиторій.
+2. Встановити залежності:
+
+   npm install
+
+3. Запустити REST API:
+
+   npx json-server db.json --port 3001
+
+4. В іншому терміналі запустити React:
+
+   npm run dev
+
+5. Відкрити http://localhost:5173/
+
+### REST API
+
+- GET /words — отримання слів
+- POST /words — додавання слова
+- PUT /words/:id — редагування слова
+- DELETE /words/:id — видалення слова
+
+Адреса API: http://localhost:3001/words
+
+### Redux
+
+Для централізованого управління станом використовується Redux Toolkit.
+
+У wordsSlice реалізовано асинхронні операції за допомогою createAsyncThunk.
+
+Для перевірки стану та дій використовується Redux DevTools.
+
+### Примітка
+
+Для повноцінної роботи застосунку необхідно запустити локальний json-server.
