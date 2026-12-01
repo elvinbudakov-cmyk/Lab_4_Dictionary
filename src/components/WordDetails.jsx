@@ -1,13 +1,24 @@
 
 import { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import WordForm from './WordForm';
 
-function WordDetails({ words, onUpdateWord }) {
+function WordDetails() {
   const { id } = useParams();
   const [isEditing, setIsEditing] = useState(false);
 
-  const word = words.find((item) => String(item.id) === id);
+const { items, status } = useSelector(
+  (state) => state.words
+);
+
+  const word = items.find(
+    (item) => String(item.id) === id
+  );
+
+ if (status === 'loading' && !word) {
+    return <p>Завантаження слова...</p>;
+  }
 
   if (!word) {
     return (
@@ -16,11 +27,6 @@ function WordDetails({ words, onUpdateWord }) {
         <Link to="/">Повернутися до словника</Link>
       </section>
     );
-  }
-
-  function saveWord(updatedWord) {
-    onUpdateWord(updatedWord);
-    setIsEditing(false);
   }
 
   return (
@@ -40,7 +46,7 @@ function WordDetails({ words, onUpdateWord }) {
       {isEditing && (
         <WordForm
           editingWord={word}
-          onAddWord={saveWord}
+          onSaved={() => setIsEditing(false)}
         />
       )}
 

@@ -1,22 +1,29 @@
 
 import { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  addWordRequest,
+  updateWordRequest
+} from '../store/wordsSlice';
 
-function WordForm({ onAddWord, editingWord }) {
+function WordForm({ editingWord = null, onSaved }) {
+  const dispatch = useDispatch();
+  const status = useSelector((state) => state.words.status);
+
   const [word, setWord] = useState('');
   const [definition, setDefinition] = useState('');
   const [example, setExample] = useState('');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (editingWord) {
-      setWord(editingWord.word);
-      setDefinition(editingWord.definition);
-      setExample(editingWord.example);
-      setError('');
-    }
+    setWord(editingWord?.word || '');
+    setDefinition(editingWord?.definition || '');
+    setExample(editingWord?.example || '');
+    setError('');
   }, [editingWord]);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (!word.trim() || !definition.trim()) {
@@ -24,17 +31,37 @@ function WordForm({ onAddWord, editingWord }) {
       return;
     }
 
-    onAddWord({
-      id: editingWord ? editingWord.id : crypto.randomUUID(),
+    const data = {
       word: word.trim(),
       definition: definition.trim(),
       example: example.trim()
-    });
+    };
 
-    setWord('');
-    setDefinition('');
-    setExample('');
+    setSaving(true);
     setError('');
+
+    try {
+      if (editingWord) {
+        await dispatch(updateWordRequest({
+          id: editingWord.id,
+          ...data
+        })).unwrap();
+      } else {
+        await dispatch(addWordRequest(data)).unwrap();
+      }
+
+      setWord('');
+      setDefinition('');
+      setExample('');
+
+      if (onSaved) {
+        onSaved();
+      }
+    } catch (err) {
+      setError(err.message || 'Помилка збереження слова');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -63,10 +90,19 @@ function WordForm({ onAddWord, editingWord }) {
           onChange={(event) => setExample(event.target.value)}
         />
 
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && (
+          <p style={{ color: 'red' }}>{error}</p>
+        )}
 
-        <button type="submit">
-          {editingWord ? 'Зберегти зміни' : 'Додати слово'}
+        <button
+          type="submit"
+          disabled={status === 'loading' || saving}
+        >
+          {saving
+            ? 'Збереження...'
+            : editingWord
+              ? 'Зберегти зміни'
+              : 'Додати слово'}
         </button>
       </form>
     </section>

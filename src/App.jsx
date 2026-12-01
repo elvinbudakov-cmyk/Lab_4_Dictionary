@@ -8,19 +8,13 @@ import WordList from './components/WordList';
 import WordForm from './components/WordForm';
 import WordDetails from './components/WordDetails';
 
-import {
-  fetchWords,
-  addWordRequest,
-  updateWordRequest,
-  deleteWordRequest
-} from './store/wordsSlice';
-
+import { fetchWords } from './store/wordsSlice';
 import './App.css';
 
 function App() {
   const dispatch = useDispatch();
 
-  const { items: words, loading, error } = useSelector(
+  const { status, error } = useSelector(
     (state) => state.words
   );
 
@@ -31,56 +25,23 @@ function App() {
     dispatch(fetchWords());
   }, [dispatch]);
 
-  async function updateWord(updatedWord) {
-    try {
-      await dispatch(updateWordRequest(updatedWord)).unwrap();
-    } catch (error) {
-      alert(error.message);
-    }
-  }
-
-  async function addWord(newWord) {
-    try {
-      if (editingWord) {
-        await dispatch(updateWordRequest(newWord)).unwrap();
-        setEditingWord(null);
-      } else {
-        await dispatch(addWordRequest(newWord)).unwrap();
-      }
-    } catch (error) {
-      alert(error.message);
-    }
-  }
-
-  async function deleteWord(id) {
-    if (window.confirm('Видалити це слово?')) {
-      try {
-        await dispatch(deleteWordRequest(id)).unwrap();
-      } catch (error) {
-        alert(error.message);
-      }
-    }
-  }
-
   function editWord(word) {
     setEditingWord(word);
     window.scrollTo(0, 0);
   }
-
-  const filteredWords = [...words]
-    .filter((item) =>
-      item.word.toLowerCase().includes(search.toLowerCase()) ||
-      item.definition.toLowerCase().includes(search.toLowerCase())
-    )
-    .sort((a, b) => a.word.localeCompare(b.word, 'uk'));
 
   return (
     <div className="app">
       <Header />
 
       <main>
-        {loading && <p>Завантаження слів...</p>}
-        {error && <p>Помилка: {error}</p>}
+        {status === 'loading' && (
+          <p>Завантаження слів...</p>
+        )}
+
+        {status === 'failed' && (
+          <p>Помилка: {error}</p>
+        )}
 
         <Routes>
           <Route
@@ -88,8 +49,8 @@ function App() {
             element={
               <>
                 <WordForm
-                  onAddWord={addWord}
                   editingWord={editingWord}
+                  onSaved={() => setEditingWord(null)}
                 />
 
                 <h2>Пошук слова або визначення</h2>
@@ -102,9 +63,7 @@ function App() {
                 />
 
                 <WordList
-                  words={filteredWords}
                   search={search}
-                  onDelete={deleteWord}
                   onEdit={editWord}
                 />
               </>
@@ -113,12 +72,7 @@ function App() {
 
           <Route
             path="/words/:id"
-            element={
-              <WordDetails
-                words={words}
-                onUpdateWord={updateWord}
-              />
-            }
+            element={<WordDetails />}
           />
         </Routes>
       </main>

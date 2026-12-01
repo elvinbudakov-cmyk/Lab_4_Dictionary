@@ -71,43 +71,70 @@ export const deleteWordRequest = createAsyncThunk(
 
 const wordsSlice = createSlice({
   name: 'words',
+
   initialState: {
     items: [],
-    loading: false,
+    status: 'idle',
     error: null
   },
+
   reducers: {},
+
   extraReducers: (builder) => {
     builder
-      .addCase(fetchWords.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
       .addCase(fetchWords.fulfilled, (state, action) => {
-        state.loading = false;
         state.items = action.payload;
       })
-      .addCase(fetchWords.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message;
-      })
+
       .addCase(addWordRequest.fulfilled, (state, action) => {
         state.items.push(action.payload);
       })
+
       .addCase(updateWordRequest.fulfilled, (state, action) => {
         const index = state.items.findIndex(
-          (word) => word.id === action.payload.id
+          (item) => item.id === action.payload.id
         );
 
         if (index !== -1) {
           state.items[index] = action.payload;
         }
       })
+
       .addCase(deleteWordRequest.fulfilled, (state, action) => {
         state.items = state.items.filter(
-          (word) => word.id !== action.payload
+          (item) => item.id !== action.payload
         );
-      });
+      })
+
+      .addMatcher(
+        (action) =>
+          action.type.startsWith('words/') &&
+          action.type.endsWith('/pending'),
+        (state) => {
+          state.status = 'loading';
+          state.error = null;
+        }
+      )
+
+      .addMatcher(
+        (action) =>
+          action.type.startsWith('words/') &&
+          action.type.endsWith('/fulfilled'),
+        (state) => {
+          state.status = 'succeeded';
+          state.error = null;
+        }
+      )
+
+      .addMatcher(
+        (action) =>
+          action.type.startsWith('words/') &&
+          action.type.endsWith('/rejected'),
+        (state, action) => {
+          state.status = 'failed';
+          state.error = action.error.message;
+        }
+      );
   }
 });
 
